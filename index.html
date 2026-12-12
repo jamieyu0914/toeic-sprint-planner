@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOEIC 衝刺計畫</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="eyebrow" id="eyebrow">TOEIC SPRINT PLANNER</div>
+  <h1 id="heroTitle">TOEIC 衝刺計畫</h1>
+  <p id="heroSub">輸入衝刺天數、目前分數、目標分數與每天可讀書的時間，自動產生專屬計畫。</p>
+  <div class="hero-stats" id="heroStats" hidden>
+    <div class="stat"><small>衝刺天數</small><strong id="stDays">-</strong></div>
+    <div class="stat"><small>目前成績</small><strong id="stCur">-</strong></div>
+    <div class="stat"><small>挑戰目標</small><strong id="stTgt">-</strong></div>
+    <div class="stat"><small>可用讀書時間</small><strong id="stHrs">-</strong></div>
+  </div>
+  <div class="hero-actions" id="heroActions" hidden><button type="button" id="editBtn">← 修改設定</button></div>
+</div></header>
+
+<section id="setup" class="wrap" style="padding-top:25px;padding-bottom:60px">
+ <div class="card setup-card">
+  <h2>先設定你的衝刺條件</h2>
+  <p class="muted small">填完後按「產生計畫」，系統會依你的天數、分數差距與每天可用時間，自動分配聽力、閱讀與單字的練習內容。</p>
+  <div class="field-row field">
+    <div><label for="inDays">預計衝刺天數 <span class="hint">（1–30）</span></label><input id="inDays" type="number" min="1" max="30" step="1" value="10" inputmode="numeric"></div>
+    <div><label for="inCurL">目前聽力分數 <span class="hint">（5–495）</span></label><input id="inCurL" type="number" min="5" max="495" step="5" placeholder="例如 260" inputmode="numeric"></div>
+    <div><label for="inCurR">目前閱讀分數 <span class="hint">（5–495）</span></label><input id="inCurR" type="number" min="5" max="495" step="5" placeholder="例如 265" inputmode="numeric"></div>
+  </div>
+  <div class="field-row field">
+    <div><label for="inTgt">目標總分 <span class="hint">（10–990）</span></label><input id="inTgt" type="number" min="10" max="990" step="5" placeholder="例如 700" inputmode="numeric"></div>
+    <div><label>目前總分</label><input id="curTotal" type="text" value="—" readonly tabindex="-1"></div>
+    <div><label for="inStart">開始日期 <span class="hint">（顯示每天日期）</span></label><input id="inStart" type="date"></div>
+  </div>
+  <label class="checkrow" style="margin:0 0 10px"><input type="checkbox" id="inExam" checked>最後一天是考試日</label>
+  <h3 style="margin-top:20px">每天預計可學習的時間（小時）</h3>
+  <div class="default-row field">
+    <div><label for="inDefault">全部天數先套用同一個時數</label><input id="inDefault" type="number" min="0" max="16" step="0.5" value="2"></div>
+    <button type="button" class="secondary" id="applyDefault">套用到每一天</button>
+  </div>
+  <div id="hoursGrid" class="hours-grid"></div>
+  <p id="hoursHint" class="muted small"></p>
+  <div id="errBox" class="errbox" hidden></div>
+  <div class="actions">
+    <button type="button" id="genBtn">產生計畫</button>
+    <button type="button" class="secondary" id="resumeBtn" hidden>繼續上次的計畫</button>
+  </div>
+ </div>
+</section>
+
+<div id="app" hidden>
+<nav><div class="wrap tabs">
+  <button class="tab active" data-page="overview">總覽</button>
+  <button class="tab" data-page="weakness">弱點分析</button>
+  <button class="tab" data-page="schedule">每日計畫</button>
+  <button class="tab" data-page="vocab">單字策略</button>
+  <button class="tab" data-page="mistakes">錯題紀錄</button>
+  <button class="tab" data-page="exam">考試技巧與資源</button>
+</div></nav>
+<main class="wrap">
+<section id="overview" class="page active">
+  <h2>衝刺總覽</h2>
+  <div class="grid" id="ovTop"></div>
+  <div class="card" id="ovPace"></div>
+  <div class="card">
+    <h3><span id="ovThreeTitle">衝刺期間</span>最重要的三件事</h3>
+    <ol>
+      <li><b>聽力：</b>抓關鍵字、預讀題目、辨認同義改寫，不因上一題失誤而分心。</li>
+      <li><b>閱讀：</b>先看題目再定位文章，避免逐字翻譯；目標是 100 題全部作答。</li>
+      <li><b>單字：</b>優先整理錯題與 TOEIC 商務情境高頻字，建立「看得懂、聽得出」的熟悉度。</li>
+    </ol>
+  </div>
+  <div class="callout"><b>得分機會：</b>如果平常閱讀會來不及寫完，練習限時作答、避免卡題，往往比花大量時間重讀單字更直接。</div>
+  <div class="card"><h3>每日進度</h3><p class="muted small">在「每日計畫」勾選完成項目，進度會自動保存在這個瀏覽器。</p><div class="progress"><span id="overallProgress"></span></div><p id="progressText" class="small muted">0 / 0 天完成</p></div>
+</section>
+
+<section id="weakness" class="page">
+  <h2>弱點分析與解題方法</h2>
+  <div class="card">
+    <h3><span class="pill" id="pillL">Listening</span></h3>
+    <table><thead><tr><th>目前狀況</th><th>改善方式</th></tr></thead><tbody>
+      <tr><td>漏聽關鍵字就失去方向</td><td>先辨認疑問詞、人物、地點、目的及動作，不要求每個字都聽懂。</td></tr>
+      <tr><td>兩個選項很相似</td><td>比較選項的意思，留意同義改寫與「原字重現」陷阱。</td></tr>
+      <tr><td>複雜單字聽不清楚</td><td>把錯題單字連同音檔發音一起記，聽音辨字。</td></tr>
+      <tr><td>長對話容易分心</td><td>播放前先掃過三題，預測主題；聽到答案線索就作答。</td></tr>
+      <tr><td>沒先看選項會來不及</td><td>利用題目間隔預讀問題與選項，先抓每題要找的資訊。</td></tr>
+    </tbody></table>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Part 2｜應答問題</h3><ul><li>先聽 Who / When / Where / Why / How。</li><li>判斷真正的問句意圖。</li><li>小心間接回答，不只比對相同單字。</li><li>每日 20–30 題。</li></ul></div>
+    <div class="card"><h3>Part 3｜多人對話</h3><ul><li>播放前先看三題問題及選項。</li><li>抓人物關係、地點、目的、下一步。</li><li>每日 3–5 組起，逐步增加。</li></ul></div>
+    <div class="card"><h3>Part 4｜獨白</h3><ul><li>辨識公告、廣播、演講、語音留言。</li><li>注意開頭情境及時間、地點、安排。</li><li>預讀題目，帶著問題聽。</li></ul></div>
+  </div>
+  <div class="card">
+    <h3><span class="pill greenpill" id="pillR">Reading</span></h3>
+    <p>閱讀的核心不是逐字翻譯，而是快速判斷題型、定位線索及管理時間。</p>
+    <table><thead><tr><th>Part</th><th>題型</th><th>建議時間</th><th>策略</th></tr></thead><tbody>
+      <tr><td>5</td><td>單句填空</td><td>10 分鐘</td><td>先判斷詞性、文法結構，再看語意。</td></tr>
+      <tr><td>6</td><td>段落填空</td><td>8 分鐘</td><td>注意上下文、代名詞、轉折及句子插入。</td></tr>
+      <tr><td>7</td><td>閱讀理解</td><td>57 分鐘</td><td>先看題目、圈關鍵字、回文章定位及找同義改寫。</td></tr>
+    </tbody></table>
+    <p class="muted small">閱讀共 75 分鐘、100 題。時間分配可依練習結果微調，但要確保最後有時間完成所有題目。</p>
+  </div>
+</section>
+
+<section id="schedule" class="page">
+  <h2>每日詳細讀書計畫</h2>
+  <p class="muted" id="schedIntro"></p>
+  <div id="days"></div>
+</section>
+
+<section id="vocab" class="page">
+  <h2>高頻單字與記憶策略</h2>
+  <div class="card">
+    <h3>優先熟悉的 8 大商務情境</h3>
+    <table><thead><tr><th>情境</th><th>優先單字</th></tr></thead><tbody>
+      <tr><td>商務</td><td>negotiate 協商、contract 合約、agreement 協議</td></tr>
+      <tr><td>會議</td><td>conference 會議、agenda 議程、attend 出席</td></tr>
+      <tr><td>人事</td><td>recruit 招募、applicant 申請者、colleague 同事</td></tr>
+      <tr><td>辦公室</td><td>equipment 設備、stationery 文具、document 文件</td></tr>
+      <tr><td>財務</td><td>budget 預算、expense 費用、invoice 發票</td></tr>
+      <tr><td>物流</td><td>shipment 出貨、delivery 運送、warehouse 倉庫</td></tr>
+      <tr><td>行銷</td><td>promotion 促銷、advertise 廣告、campaign 活動</td></tr>
+      <tr><td>旅遊</td><td>reservation 預約、accommodation 住宿、itinerary 行程</td></tr>
+    </tbody></table>
+    <p class="muted small">這些是適合優先建立的 TOEIC 情境字例，不是官方出題頻率排名。</p>
+  </div>
+  <div class="card">
+    <h3>單字要連搭配詞一起記</h3>
+    <div class="word">
+      <div><b>accommodate</b><p>v. 容納、提供住宿、配合</p><p class="small">accommodate guests<br>接待客人</p></div>
+      <div><b>常見搭配</b><p>accommodate a request<br>配合請求</p><p class="small">accommodate 200 people<br>容納 200 人</p></div>
+    </div>
+    <p>相關字：accommodation（住宿／膳宿）、accommodating（樂於配合的）。</p>
+  </div>
+  <div class="card">
+    <h3>每天單字任務</h3>
+    <ul><li>每天依當天時數新增約 10–50 個，來源以當天錯題及高頻情境為主。</li><li>隔天先複習前一天的單字，再新增。</li><li>聽力錯題要記發音，不只記中文意思。</li><li>同一單字能連續答對兩次，再降低複習頻率。</li></ul>
+    <p><b>建議工具：</b> Anki 或 Quizlet，避免花太多時間整理漂亮筆記。</p>
+  </div>
+</section>
+
+<section id="mistakes" class="page">
+  <h2>個人錯題紀錄</h2>
+  <div class="card">
+    <h3>新增一筆錯題</h3>
+    <form id="mistakeForm" class="formgrid">
+      <label>Part<select id="mPart"><option>Part 1</option><option>Part 2</option><option>Part 3</option><option>Part 4</option><option>Part 5</option><option>Part 6</option><option>Part 7</option></select></label>
+      <label>錯誤原因<select id="mReason"><option>沒聽懂關鍵字</option><option>相似選項混淆</option><option>單字不認識</option><option>文法判斷錯誤</option><option>文章理解錯誤</option><option>時間不足</option><option>粗心</option></select></label>
+      <label>陌生單字<input id="mWord" placeholder="例如 accommodate"></label>
+      <button type="submit">新增錯題</button>
+    </form>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>錯題清單</h3><button class="secondary" id="clearMistakes" type="button">清空紀錄</button></div>
+    <div id="mistakeList" class="muted">目前還沒有紀錄。</div>
+    <p class="muted small">勾選「已修正」代表你已理解錯誤原因，並且重新作答能答對。資料只保存在目前瀏覽器。</p>
+  </div>
+</section>
+
+<section id="exam" class="page">
+  <h2>正式考試技巧與備考資源</h2>
+  <div class="card">
+    <h3>考場搶分策略</h3>
+    <table><thead><tr><th>情境</th><th>應對方式</th></tr></thead><tbody>
+      <tr><td>聽力沒聽懂</td><td>不要糾結上一題，立刻跟上下一題。</td></tr>
+      <tr><td>選項很相似</td><td>找出題目真正詢問的資訊，辨認語意差異。</td></tr>
+      <tr><td>Part 3、4</td><td>播放前預讀題目，帶著問題聽。</td></tr>
+      <tr><td>Part 5 卡住</td><td>避免長時間糾結；先作答或標記後往下。</td></tr>
+      <tr><td>Part 7 文章很長</td><td>先看題目，再回文章定位，不逐字翻譯。</td></tr>
+      <tr><td>時間快結束</td><td>不要留白，確保每題都有答案。</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <h3>推薦備考資源</h3>
+    <p><b>ETS TOEIC 官方備考資源</b><br><a href="https://www.ets.org/toeic/test-takers/prepare.html" target="_blank" rel="noopener">前往 ETS 官方網站 ↗</a><br><span class="muted small">優先熟悉官方題型、語速與考試流程。</span></p>
+    <p><b>Anki</b><br><a href="https://apps.ankiweb.net/" target="_blank" rel="noopener">前往 Anki ↗</a><br><span class="muted small">製作錯題單字卡，搭配間隔複習。</span></p>
+    <p><b>Quizlet</b><br><a href="https://quizlet.com/" target="_blank" rel="noopener">前往 Quizlet ↗</a><br><span class="muted small">快速建立情境單字卡。</span></p>
+  </div>
+  <div class="callout"><b>考前一天：</b>不再安排完整模考。輕量複習常錯單字與題型，聽 10–15 分鐘英文，保持精神並確保睡眠。</div>
+</section>
+</main>
+</div>
+<footer id="footer">TOEIC 衝刺計畫　·　可用瀏覽器列印或另存為 PDF</footer>
+<script src="js/utils.js"></script>
+<script src="js/setup.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/render.js"></script>
+<script src="js/views.js"></script>
+<script src="js/tabs.js"></script>
+<script src="js/mistakes.js"></script>
+<script src="js/main.js"></script>
+</body></html>
