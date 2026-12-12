@@ -1,0 +1,8 @@
+/* ---------- Mistakes ---------- */
+let mistakes=JSON.parse(localStorage.getItem("toeicMistakes")||"[]");
+function renderMistakes(){const root=document.getElementById("mistakeList");root.innerHTML="";if(!mistakes.length){root.textContent="目前還沒有紀錄。";return}mistakes.forEach((m,i)=>{const row=document.createElement("div");row.className="checkline";const cb=document.createElement("input");cb.type="checkbox";cb.checked=m.fixed;cb.addEventListener("change",()=>{mistakes[i].fixed=cb.checked;saveMistakes()});const text=document.createElement("div");text.style.flex="1";text.innerHTML=`<b>${m.part}｜${m.reason}</b><div class="muted small">單字：${escapeHtml(m.word||"未記錄")}</div>`;if(m.fixed)text.style.opacity=".55";const del=document.createElement("button");del.className="secondary";del.textContent="刪除";del.addEventListener("click",()=>{mistakes.splice(i,1);saveMistakes()});row.append(cb,text,del);root.appendChild(row)})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function saveMistakes(){localStorage.setItem("toeicMistakes",JSON.stringify(mistakes));renderMistakes()}
+document.getElementById("mistakeForm").addEventListener("submit",e=>{e.preventDefault();mistakes.unshift({part:document.getElementById("mPart").value,reason:document.getElementById("mReason").value,word:document.getElementById("mWord").value.trim(),fixed:false});document.getElementById("mWord").value="";saveMistakes()});
+document.getElementById("clearMistakes").addEventListener("click",()=>{if(confirm("確定清空所有錯題紀錄？")){mistakes=[];saveMistakes()}});
+renderMistakes();
