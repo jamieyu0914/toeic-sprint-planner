@@ -35,9 +35,10 @@
     <div><label for="inStart">開始日期 <span class="hint">（顯示每天日期）</span></label><input id="inStart" type="date"></div>
   </div>
   <label class="checkrow" style="margin:0 0 10px"><input type="checkbox" id="inExam" checked>最後一天是考試日</label>
-  <h3 style="margin-top:20px">每天預計可學習的時間（小時）</h3>
-  <div class="default-row field">
-    <div><label for="inDefault">全部天數先套用同一個時數</label><input id="inDefault" type="number" min="0" max="16" step="0.5" value="2"></div>
+  <h3 style="margin-top:20px">每天預計可學習的時段（每格 30 分鐘）</h3>
+  <div class="default-box">
+    <div class="field"><label>預設時段（先選好，再套用到每一天）</label></div>
+    <div id="defaultSlots"></div>
     <button type="button" class="secondary" id="applyDefault">套用到每一天</button>
   </div>
   <div id="hoursGrid" class="hours-grid"></div>

@@ -39,13 +39,32 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:25px}
 
 [hidden]{display:none!important}
 .setup-card{max-width:860px;margin:0 auto}
-.field label,.hours-grid label{display:block;font-size:.88rem;font-weight:700;color:var(--muted)}
+.field label{display:block;font-size:.88rem;font-weight:700;color:var(--muted)}
 .field label span.hint{font-weight:400}
 .field-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
 .field-row.two{grid-template-columns:1fr 1fr}
 .field input{margin-top:5px}
-.hours-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
-.hours-grid input{margin-top:4px}
+.hours-grid{display:grid;gap:12px;margin:12px 0}
+.day-slots{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.day-slots-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.92rem;font-weight:700;color:var(--muted)}
+.day-slots-head .cnt{color:var(--blue)}
+.ranges{margin:2px 0 6px;min-height:1.4em}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.quick button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:3px 11px;font-size:.78rem;cursor:pointer}
+.quick button:hover{border-color:var(--blue)}
+.slot-picker{user-select:none;-webkit-user-select:none}
+.period{display:flex;align-items:flex-start;gap:8px;margin:5px 0}
+.period>b{width:2.4em;flex:none;font-size:.78rem;color:var(--muted);padding-top:18px}
+.hours6{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;flex:1;min-width:0}
+.hl{font-size:.7rem;color:var(--muted);text-align:center;line-height:1.5}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.cell{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:6px;font-size:.68rem;padding:7px 0;cursor:pointer;font-variant-numeric:tabular-nums}
+.cell:hover{border-color:var(--blue)}
+.cell.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.cell:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.default-box{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--soft)}
+.default-box .quick{margin-top:8px}
+.default-box>button{margin-top:6px}
 .default-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:6px}
 .default-row .field{flex:1;min-width:180px}
 .checkrow{display:flex;align-items:center;gap:9px;margin:10px 0;font-weight:600}
